@@ -40,6 +40,7 @@ let mapleader = '\'
 "   rg grep          rw grep word    dc diffconflicts
 "   ss workspace symbol   ds document symbols   rn rename   ca code action
 "   | table mode (|m |t |dd |dc)
+"   a tabularize (visual mode, inherited from the plugin)
 
 " GFiles inside a repo (cwd is already at the root via vim-rooter), Files otherwise.
 function! s:FindFiles() abort
