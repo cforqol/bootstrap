@@ -311,7 +311,7 @@ if get(g:, 'colors_name', '') !=# 'hemisu'
 endif
 
 " --- vim-airline ---
-let g:airline_theme = 'solarized_flood'
+let g:airline_theme = 'powerlineish'
 let g:airline_powerline_fonts = 0
 let g:airline#extensions#whitespace#enabled = 0
 
