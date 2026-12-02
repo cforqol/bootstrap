@@ -1,0 +1,21 @@
+# shellcheck shell=bash
+# X display fallback. A desktop session, `ssh -X` and WSLg all set DISPLAY
+# themselves, so this only covers a bare local X server that nothing told you
+# about — startx without a display manager, typically.
+#
+# The old test was `[[ ! -e $DISPLAY ]]`, which asks whether DISPLAY names an
+# existing *path*. `:0` never does, so the condition was always true and a
+# working DISPLAY got overwritten with :0.0 on every shell. -z is the test for
+# "unset or empty", and the socket check keeps it from pointing at a display that
+# does not exist on this machine.
+#
+# Only :0 is probed. A multi-seat or multi-X setup should set DISPLAY itself
+# rather than rely on a guess.
+if [ -z "${DISPLAY:-}" ] && [ -S /tmp/.X11-unix/X0 ]; then
+  export DISPLAY=:0
+fi
+
+# The xrandr monitor layout that used to live here belongs in ~/.xprofile: it
+# needs a live display and should run once per X session, not once per shell.
+# Running it here would also re-apply on every terminal you open, including ones
+# opened inside a nested X session.
