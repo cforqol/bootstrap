@@ -1,0 +1,21 @@
+# shellcheck shell=bash
+# Rust. rustup keeps toolchains under $RUSTUP_HOME (~/.rustup) and installs the
+# proxies — cargo, rustc, rustup — into $CARGO_HOME/bin (~/.cargo/bin). Only the
+# second needs to be on PATH.
+#
+# Prepended, not appended: those proxies are what make `rustup default` and
+# per-directory toolchain files actually take effect. If a distro rustc sits
+# ahead of them, `rustc --version` reports the wrong toolchain and rustup looks
+# broken while behaving correctly.
+#
+# rustup's installer also writes ~/.cargo/env and tells you to source it. This
+# module does the same job, so that line in ~/.profile is redundant — and on
+# this setup it never ran anyway, because the test there was [ -d ] against a
+# file.
+#
+# RUSTUP_HOME and CARGO_HOME are not exported: their defaults are already these
+# paths. Set them in the environment first if the tree lives elsewhere.
+#
+# Delete this file on a machine without Rust.
+
+path_prepend "${CARGO_HOME:-$HOME/.cargo}/bin"
