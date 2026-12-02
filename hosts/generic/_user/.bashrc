@@ -4,13 +4,17 @@
 # `dots` links _user/.bash.d to ~/.bash.d, so the modules arrive as symlinks.
 # Not `find -type f`: find reports a symlink as type l, and a file-type test
 # matches nothing — the shell would come up bare with no error.
+#
+# The .bashrc_ prefix is not decoration: vim's filetype.vim matches `.bashrc*` as
+# a prefix, so every module gets shell syntax highlighting and ALE with no editor
+# configuration. The numeric suffix is the load order.
 
 BASHRC_DIR="$HOME/.bash.d"
 
 __bash_source_modules() {
   local dir=$1 file
   [ -d "$dir" ] || return 0
-  for file in "$dir"/*.bashrc; do
+  for file in "$dir"/.bashrc_*; do
     [ -f "$file" ] && . "$file"
   done
   return 0
