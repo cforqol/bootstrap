@@ -10,7 +10,7 @@ BASHRC_DIR="$HOME/.bash.d"
 __bash_source_modules() {
   local dir=$1 file
   [ -d "$dir" ] || return 0
-  for file in "$dir"/*.bash; do
+  for file in "$dir"/*.bashrc; do
     [ -f "$file" ] && . "$file"
   done
   return 0
