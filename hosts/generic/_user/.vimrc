@@ -75,6 +75,7 @@ let mapleader = '\'
 "   e find file      t tagbar        g gundo      li LspInstallServer
 "   rg grep          rw grep word    dc diffconflicts
 "   ss workspace symbol   ds document symbols   rn rename   ca code action
+"   ai ALEInfo   af ALEFix   at ALEToggle   ]a/[a next/prev diagnostic
 "   | table mode (|m |t |dd |dc)
 "   a tabularize (visual mode, inherited from the plugin)
 
@@ -122,6 +123,7 @@ Plug 'noahfrederick/vim-hemisu'         " CC BY-NC 3.0: referenced, not vendored
 
 Plug 'prabirshrestha/vim-lsp'
 Plug 'prabirshrestha/vim-lsp-settings'
+Plug 'dense-analysis/ale'               " linters/fixers only; LSP is vim-lsp's
 Plug 'preservim/tagbar'
 Plug 'ludovicchabant/vim-gutentags'
 Plug 'airblade/vim-rooter'
@@ -133,9 +135,6 @@ Plug 'lervag/vimtex', { 'for': 'tex' }
 if has('python3')
   Plug 'sjl/gundo.vim'
 endif
-
-" ALE is a linter runner, not a language server; nothing here depends on it.
-" Plug 'dense-analysis/ale'
 
 call plug#end()
 
@@ -473,8 +472,8 @@ let g:table_mode_header_fillchar = '-'
 nnoremap <silent> <Leader>\| :TableModeToggle<CR>
 
 " --- vim-lsp ---
-let g:lsp_diagnostics_enabled =
-      \ empty(globpath(&rtp, 'autoload/ale.vim')) ? 1 : 0
+" ALE is linter-only (g:ale_disable_lsp below), so vim-lsp owns diagnostics.
+let g:lsp_diagnostics_enabled        = 1
 let g:lsp_document_highlight_enabled = 0
 let g:lsp_signs_enabled              = 0
 let g:lsp_inlay_hints_enabled        = 0
@@ -502,6 +501,45 @@ augroup lsp_attach
   autocmd!
   autocmd User lsp_buffer_enabled call s:on_lsp_buffer()
 augroup END
+
+" --- ALE: single interface for linters and fixers ---
+" disable_lsp keeps ALE off language servers; vim-lsp handles those.
+let g:ale_disable_lsp          = 1
+let g:ale_linters_explicit     = 1
+let g:ale_completion_enabled   = 0
+let g:ale_fix_on_save          = 1
+let g:ale_lint_on_text_changed = 'normal'
+let g:ale_lint_delay           = 200
+let g:ale_echo_msg_format      = '[%linter%] %s [%severity%]'
+let g:ale_echo_msg_error_str   = 'E'
+let g:ale_echo_msg_warning_str = 'W'
+let g:ale_echo_msg_style_str   = 'S'
+let g:ale_warn_about_trailing_whitespace = 0
+" signcolumn belongs to s:WindowLook(); no ale_sign_column_always here.
+
+let g:ale_linters = {
+      \ 'python':     ['ruff'],
+      \ 'sh':         ['shellcheck'],
+      \ 'c':          ['clang'],
+      \ 'cpp':        ['clang'],
+      \ 'javascript': ['eslint'],
+      \ 'typescript': ['eslint'],
+      \ 'json':       ['jq'],
+      \ 'yaml':       ['yamllint'],
+      \ }
+
+let g:ale_fixers = {
+      \ 'python':     ['ruff_format'],
+      \ 'javascript': ['prettier'],
+      \ 'typescript': ['prettier'],
+      \ 'json':       ['jq'],
+      \ }
+
+nnoremap <silent> <Leader>ai :ALEInfo<CR>
+nnoremap <silent> <Leader>af :ALEFix<CR>
+nnoremap <silent> <Leader>at :ALEToggle<CR>
+nnoremap <silent> ]a :ALENextWrap<CR>
+nnoremap <silent> [a :ALEPreviousWrap<CR>
 
 " --- Completion ---
 " Accept a popup with Enter. Nothing opens a popup automatically; this only
