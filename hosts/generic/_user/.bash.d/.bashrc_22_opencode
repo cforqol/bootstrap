@@ -1,0 +1,8 @@
+# shellcheck shell=bash
+# opencode — terminal coding tool, one binary in its own directory.
+#
+# Nothing to configure beyond the path. path_prepend skips a missing directory,
+# so this is harmless on a machine that does not have it — delete the file if
+# you want the module list to reflect what is actually installed.
+
+path_prepend "$HOME/.opencode/bin"
