@@ -26,7 +26,7 @@ export LC_COLLATE=C
 # LC_ALL stays unset: it overrides every category and hides a broken LANG.
 # LC_ALL=C is the escape hatch for a single bytewise session.
 
-# Bridge to the CJK fork in .vimrc, which reads g:vim_cjk (default 0) and needs
-# one line changed to look at this:
-#   let g:vim_cjk = get(g:, 'vim_cjk', str2nr($VIM_CJK))
+# Bridge to the CJK fork in .vimrc: it reads g:vim_cjk, which falls back to
+# str2nr($VIM_CJK), so this export switches ambiwidth and the listchars pair on
+# for every vim started from this shell.
 export VIM_CJK=1
