@@ -1,0 +1,26 @@
+# shellcheck shell=bash
+# Cygwin only: open a file in Windows gVim from a Cygwin shell.
+#
+# CYG_ROOT is set by the Cygwin installer and nothing else, so this whole file is
+# inert on Linux and WSL without needing a separate host tree. If you are not on
+# Cygwin any more, delete it — that is the point of it being its own module.
+if [ -n "${CYG_ROOT:-}" ] \
+   && command -v cygpath >/dev/null 2>&1 \
+   && command -v gvim_win >/dev/null 2>&1; then
+
+  # Note this shadows a native gvim, if Cygwin's vim package installed one. That
+  # was already true of the old config; rename the function if you want both.
+  gvim() {
+    local target
+    if [ $# -eq 0 ]; then
+      gvim_win & disown
+      return 0
+    fi
+    # cygpath converts the POSIX path to the Windows form gvim.exe understands.
+    # The old version passed $1 unquoted and swallowed every error with
+    # `} 2>/dev/null`; this fails visibly instead.
+    target=$(cygpath -w -- "$1") || return
+    gvim_win "$target" & disown
+  }
+
+fi
