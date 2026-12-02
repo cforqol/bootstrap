@@ -1,0 +1,16 @@
+# shellcheck shell=bash
+# fvm — Flutter Version Management.
+#
+# Two directories, two jobs:
+#   $FVM_DIR/bin          the fvm binary itself
+#   $FVM_DIR/default/bin  shims for whichever SDK `fvm use` last selected
+#
+# default/bin only exists after the first `fvm use`, so path_prepend skips it
+# silently until then. Both go ahead of a system Flutter install, which is the
+# point of using fvm at all.
+#
+# Delete this file on a machine without Flutter.
+
+FVM_DIR="${FVM_DIR:-$HOME/fvm}"
+
+path_prepend "$FVM_DIR/bin" "$FVM_DIR/default/bin"
