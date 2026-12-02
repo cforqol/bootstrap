@@ -26,6 +26,42 @@ function! s:FixEOL() abort
 endfunction
 command! FixEOL call <SID>FixEOL()
 
+" Strip every CR, including mid-line ones from pastes.
+function! s:StripCR() abort
+  if !&modifiable || &buftype !=# '' || &binary || get(b:, 'fixeol_off', 0)
+    return
+  endif
+  if search('\r', 'nw')
+    silent! keepjumps keeppatterns %s/\r//ge
+  endif
+endfunction
+
+" CRLF -> LF before each write; the pending :w does the writing.
+function! s:FixEOLOnSave() abort
+  if &buftype !=# '' || !&modifiable || &binary || get(b:, 'fixeol_off', 0)
+    return
+  endif
+  if &fileformat ==# 'unix' && !search('\r', 'nw')
+    return
+  endif
+  let l:view = winsaveview()
+  call s:StripCR()
+  setlocal fileformat=unix
+  call winrestview(l:view)
+endfunction
+
+augroup fix_eol
+  autocmd!
+  autocmd BufWritePre * call s:FixEOLOnSave()
+  autocmd InsertLeave * call s:StripCR()
+augroup END
+
+" Keep CRLF for formats that need it.
+augroup fix_eol_exempt
+  autocmd!
+  autocmd BufReadPost,BufNewFile *.bat,*.cmd,*.reg,*.sln let b:fixeol_off = 1
+augroup END
+
 " 1 on a machine that reads/writes CJK text; forks the listchars pair below.
 let g:vim_cjk = get(g:, 'vim_cjk', 0)
 
@@ -213,8 +249,8 @@ endif
 xnoremap <Leader>y "+y
 nnoremap <Leader>y "+y
 nnoremap <Leader>Y :%y+<CR>
-nnoremap <Leader>p "+p
-nnoremap <Leader>P "+P
+nnoremap <silent> <Leader>p "+p:silent! keeppatterns %s/\r//ge<CR>
+nnoremap <silent> <Leader>P "+P:silent! keeppatterns %s/\r//ge<CR>
 inoremap <Leader>p <C-r>+
 
 " --- Search ---
