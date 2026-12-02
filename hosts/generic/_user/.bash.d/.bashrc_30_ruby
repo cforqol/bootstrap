@@ -1,0 +1,31 @@
+# shellcheck shell=bash
+# Ruby via rvm.
+#
+# The PATH entry is harmless in any shell; the function loader is not — it costs
+# ~100-200ms and prints on some installs — so it only runs interactively. That is
+# why this module tests $- itself instead of living in .bash.d/interactive: the
+# PATH half is genuinely environment, the function half is not.
+#
+# rvm and rbenv cannot both be active. rvm's script defines a ruby() function,
+# which takes precedence over PATH lookup entirely, so rbenv's shims become dead
+# weight and `gem`/`bundle` resolve against whichever you did not intend. Pick
+# one. Your ~/.profile currently has both.
+#
+# If ~/.profile or ~/.bashrc still carries rvm's installer line
+# (`[[ -s "$HOME/.rvm/scripts/rvm" ]] && source ...`), delete it — otherwise the
+# script loads twice per login.
+
+path_append "$HOME/.rvm/bin"
+
+case $- in
+  *i*) [ -s "$HOME/.rvm/scripts/rvm" ] && . "$HOME/.rvm/scripts/rvm" ;;
+esac
+
+# --- rbenv, if that is the one you kept ---
+# Delete the rvm block above, then uncomment this. rbenv needs no sourced
+# script; `rbenv init` emits the shell hooks itself.
+#
+# if command -v rbenv >/dev/null 2>&1; then
+#   path_prepend "$HOME/.rbenv/bin"
+#   eval "$(rbenv init - bash)"
+# fi
