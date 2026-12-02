@@ -63,7 +63,8 @@ augroup fix_eol_exempt
 augroup END
 
 " 1 on a machine that reads/writes CJK text; forks the listchars pair below.
-let g:vim_cjk = get(g:, 'vim_cjk', 0)
+" Falls back to $VIM_CJK so .bashrc_05_locale can turn it on per machine.
+let g:vim_cjk = get(g:, 'vim_cjk', str2nr($VIM_CJK))
 
 " --- Explore / find ---
 let g:netrw_liststyle = 3
