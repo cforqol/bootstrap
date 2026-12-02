@@ -1,0 +1,62 @@
+# shellcheck shell=bash
+# Shell plumbing: PATH helpers, the user's own bin directories, history location,
+# editor. Everything here is needed on every machine. Toolchain-specific paths
+# live in their own modules, so deleting a file removes that feature cleanly.
+#
+# This module is not optional: the toolchain modules call path_prepend, which is
+# defined here and loads first.
+
+# --- PATH helpers ---
+# Prepend in argument order — `path_prepend a b` puts a ahead of b — so the list
+# is built first and applied in one assignment. Adding only when the directory
+# exists and is not already listed means re-sourcing cannot grow duplicates.
+path_prepend() {
+  local d list=
+  for d in "$@"; do
+    [ -d "$d" ] || continue
+    case ":$PATH:" in *":$d:"*) continue ;; esac
+    list="$list:$d"
+  done
+  [ -n "$list" ] && PATH="${list#:}:$PATH"
+}
+
+path_append() {
+  local d
+  for d in "$@"; do
+    [ -d "$d" ] || continue
+    case ":$PATH:" in
+      *":$d:"*) ;;
+      *) PATH="$PATH:$d" ;;
+    esac
+  done
+}
+
+# --- Personal scripts and tools ---
+# stools is the general directory for hand-written scripts and unpacked tools.
+# The directory itself goes on PATH, so anything executable in it is reachable.
+# Override STOOLS_DIR here if that tree lives somewhere else.
+STOOLS_DIR="${STOOLS_DIR:-$HOME/stools}"
+
+path_prepend "$HOME/.local/bin" "$HOME/bin" "$STOOLS_DIR"
+
+# --- Shell state ---
+# Keep history out of $HOME. ~/.local/state is the XDG location for exactly this.
+# Tool-specific history files belong in their own modules.
+__state="${XDG_STATE_HOME:-$HOME/.local/state}"
+mkdir -p "$__state/bash" "$__state/less"
+export HISTFILE="$__state/bash/history"
+export LESSHISTFILE="$__state/less/history"
+unset __state
+
+# Build flags (CPPFLAGS, CFLAGS, LDFLAGS, LD_LIBRARY_PATH) are deliberately not
+# exported: they apply to every configure and every compile for the session,
+# disable the ld.so.cache fast path, and clobber a build system's own flags.
+# Pass them for the one build that needs them.
+
+# --- Editor and pager ---
+if command -v vim >/dev/null 2>&1; then
+  export EDITOR=vim VISUAL=vim
+fi
+export PAGER=less
+export MANPAGER='less -R'
+export LESS='-R -F -i -M'
