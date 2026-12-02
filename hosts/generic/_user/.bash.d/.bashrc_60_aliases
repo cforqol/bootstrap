@@ -1,0 +1,75 @@
+# shellcheck shell=bash
+# Aliases.
+
+# --- Fat-finger aliases ---
+# Kept on purpose: they cost nothing and save the retype.
+alias gti='git'
+alias gitc='git-crypt'
+alias gtic='git-crypt'
+alias clera='clear'
+alias :q='exit'
+alias :wq='exit'
+
+# --- ls ---
+# -F classify (*/=>@| after the entry), -h human-readable sizes (inert until an
+# alias adds -l). Not exported: an alias expands in this shell, so a plain
+# variable is enough, and exporting hands a variable nothing reads to every
+# child process.
+LS_OPTS='-Fh --color=auto'
+
+# Aliases expand recursively on the first word, so each picks up $LS_OPTS through
+# `ls` and only needs its own flags.
+#
+# l is the only one that forces -C: plain ls already columns on a terminal, so
+# the flag only changes anything when the output is piped.
+alias ls='ls $LS_OPTS'
+alias l='ls -C'
+alias la='ls -A'
+alias ll='ls -l'
+alias lla='ls -lA'
+
+# --- grep ---
+# --color only. -F is --fixed-strings: with it, `grep 'a.*b'` searches for the
+# literal text "a.*b" and never matches a regex. If literal-by-default is what
+# you actually want, uncomment the block at the bottom of this file.
+alias grep='grep --color=auto'
+
+
+# --- Fixed-string grep, if that is what you want ---
+# Uncomment all three, not just the first, or egrep stops meaning anything.
+#   alias grep='grep -F --color=auto'
+#   alias fgrep='grep -F --color=auto'
+#   alias egrep='grep -E --color=auto'
+
+# --- alert ---
+# Desktop notification when a long job finishes: `sleep 60; alert`.
+# The whole value is single-quoted, so $? and $(history ...) are evaluated when
+# the alias runs, not when it is defined — $? is then the status of whatever you
+# ran before `alert`, and the sed strips both the history number and the trailing
+# `; alert` or `&& alert`.
+if command -v notify-send >/dev/null 2>&1; then
+  alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
+fi
+
+# --- bc ---
+alias calc='bc -l'
+
+# --- midnight commander ---
+# The wrapper is sourced, not executed: it defines the mc() function that cds you
+# into mc's last directory when you quit. The path differs per distro.
+for __mc in /usr/libexec/mc/mc-wrapper.sh /usr/lib/mc/mc-wrapper.sh; do
+  if [ -r "$__mc" ]; then
+    alias mc=". $__mc"
+    break
+  fi
+done
+unset __mc
+
+# --- Navigation ---
+alias ..='cd ..'
+alias ...='cd ../..'
+
+# --- Reload ---
+# The loader has no re-source guard, so this is safe: aliases overwrite,
+# functions redefine, and path_prepend/path_append are idempotent.
+alias reload='. "$HOME/.bashrc"'
