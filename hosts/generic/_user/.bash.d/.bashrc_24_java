@@ -1,0 +1,38 @@
+# shellcheck shell=bash
+# JVM build tools: Ant and Maven.
+#
+# Both honour their own _HOME variable when you set it, and otherwise fall back
+# to a versioned directory. The stools path is only a fallback because that is
+# where the old setup unpacked them — if they live elsewhere, set ANT_HOME or
+# MAVEN_HOME in the environment rather than editing this file, so the module
+# stays deletable.
+#
+# JAVA_HOME is deliberately not guessed here. sdkman, the distro's
+# alternatives system and a hand-set value all disagree about which JDK should
+# win, and picking wrong is worse than leaving it alone.
+#
+# Delete this file on a machine without a JVM toolchain.
+
+# --- Ant ---
+if [ -n "${ANT_HOME:-}" ]; then
+  path_append "$ANT_HOME/bin"
+else
+  for __d in "$HOME"/apache-ant-*/bin "$HOME"/stools/apache-ant-*/bin; do
+    [ -x "$__d/ant" ] && path_append "$__d"
+  done
+  unset __d
+fi
+
+# JVM flags for ant. Set before this module if you want different values.
+[ -n "${ANT_OPTS:-}" ] || ANT_OPTS='-Xms256M -Xmx512M'
+export ANT_OPTS
+
+# --- Maven ---
+if [ -n "${MAVEN_HOME:-}" ]; then
+  path_append "$MAVEN_HOME/bin"
+else
+  for __d in "$HOME"/apache-maven-*/bin "$HOME"/stools/apache-maven-*/bin; do
+    [ -x "$__d/mvn" ] && path_append "$__d"
+  done
+  unset __d
+fi
