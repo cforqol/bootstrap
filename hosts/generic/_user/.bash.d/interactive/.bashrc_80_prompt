@@ -1,0 +1,55 @@
+# shellcheck shell=bash
+# Prompt. Shape from dot_bash: `user [path]<branch*>$`, branch green when clean,
+# red with a * when dirty. Colours come from .bashrc_52_colors.
+
+# Colour unless the terminal says otherwise. NO_COLOR is the cross-tool
+# convention; TERM=dumb is what emacs' shell-mode and some CI runners set.
+if [ -n "${NO_COLOR:-}" ] || [ "${TERM:-dumb}" = dumb ]; then
+  # Blanking the palette keeps one prompt path — \[..\] around empty strings is a
+  # no-op, so the prompt simply comes out uncoloured.
+  Color_Off='' Cyan='' BGreen='' BRed=''
+fi
+
+# chroot marker, shown when the file exists.
+if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
+  debian_chroot=$(cat /etc/debian_chroot)
+fi
+
+# Branch plus dirty marker.
+#   symbolic-ref is one lookup; `git branch | sed` enumerated every branch.
+#   status --porcelain is the only check that sees untracked files, and it is the
+#     expensive part — add -uno if a large worktree makes the prompt feel slow.
+__git_prompt() {
+  local branch dirty='' out
+  branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null) \
+    || branch=$(git rev-parse --short HEAD 2>/dev/null) \
+    || return 0
+  out=$(git status --porcelain --ignore-submodules 2>/dev/null)
+  [ -n "$out" ] && dirty='*'
+
+  if [ -n "$dirty" ]; then
+    printf ' \\[%s\\]<%s%s>\\[%s\\]' "$BRed" "$branch" "$dirty" "$Color_Off"
+  else
+    printf ' \\[%s\\]<%s>\\[%s\\]' "$BGreen" "$branch" "$Color_Off"
+  fi
+}
+
+PS_BASE="\[$Color_Off\]${debian_chroot:+($debian_chroot)}\u \[$Cyan\][\w]"
+# \$ becomes $ for a user and # for root.
+PS_STARTER="\[$Color_Off\]\$ \[$Color_Off\]"
+
+# Captures the status first and returns it last, so the hook is transparent: the
+# number shown in red is the one from your command, and `echo $?` still works
+# after the prompt is drawn.
+__prompt() {
+  local rc=$?
+  PS1="$PS_BASE$(__git_prompt)$PS_STARTER"
+  if [ "$rc" -ne 0 ]; then
+    PS1="\[$BRed\][$rc]\[$Color_Off\] $PS1"
+  fi
+  return "$rc"
+}
+
+# Appended, not assigned: .bashrc_45_history owns the __hist_flush hook, and
+# either module can be deleted without taking the other's command with it.
+PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND;}__prompt"
