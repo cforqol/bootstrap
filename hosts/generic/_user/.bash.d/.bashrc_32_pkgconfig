@@ -1,0 +1,30 @@
+# shellcheck shell=bash
+# pkg-config search path.
+#
+# The default search already covers /usr/lib/pkgconfig and
+# /usr/share/pkgconfig, so only non-default directories need adding.
+# /usr/local/lib/pkgconfig is the one that matters when you `make install`
+# something from source, and it is prepended so those .pc files win over a
+# distro package of the same name.
+#
+# Never leave a leading or trailing colon in this variable: an empty element
+# means "the current directory", so a build would pick up a .pc file from
+# whatever tree you happen to be standing in. The old config had that, plus
+# "usr/local/lib/pkgconfig" with no leading slash — a path relative to cwd.
+#
+# PKG_CONFIG_LIBDIR is deliberately not touched: it *replaces* the default search
+# path rather than extending it, which is almost never what you want.
+#
+# Delete this file if you never build from source.
+
+__pc=/usr/local/lib/pkgconfig
+
+if [ -d "$__pc" ]; then
+  case ":${PKG_CONFIG_PATH:-}:" in
+    *":$__pc:"*) ;;
+    *) PKG_CONFIG_PATH="$__pc${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" ;;
+  esac
+  export PKG_CONFIG_PATH
+fi
+
+unset __pc
