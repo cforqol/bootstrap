@@ -1,0 +1,22 @@
+# shellcheck shell=bash
+# Programmable completion. Loads before options and aliases, since the functions
+# it defines are what the later modules hook into.
+
+# The posix check is not decoration: sourcing bash_completion in `sh`
+# compatibility mode defines functions that fail the moment they are used.
+if ! shopt -oq posix; then
+  if [ -f /usr/share/bash-completion/bash_completion ]; then
+    . /usr/share/bash-completion/bash_completion
+  elif [ -f /etc/bash_completion ]; then
+    . /etc/bash_completion
+  fi
+fi
+
+# No `complete -cf sudo`. bash-completion's own sudo completion forwards to the
+# wrapped command, so `sudo apt in<TAB>` lists packages and `sudo systemctl
+# <TAB>` lists units. -cf replaces all of that with "any command name or any
+# filename", which is strictly less useful. On a bash-completion too old to ship
+# it, the pass-through form is: complete -F _command sudo
+
+# pipx's argcomplete hook lives in .bashrc_34_python, beside the rest of the
+# Python setup, so deleting that module removes it too.
