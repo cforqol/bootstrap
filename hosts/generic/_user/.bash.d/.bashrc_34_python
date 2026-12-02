@@ -1,0 +1,35 @@
+# shellcheck shell=bash
+# Python.
+#
+# Two things, both free when the tool is absent:
+#   - the REPL history file, moved out of $HOME
+#   - pipx's argument completion
+#
+# pipx itself installs into ~/.local/bin, which .bashrc_10_env already puts on
+# PATH, so nothing here handles that.
+#
+# pyenv is deliberately not here. It prepends a shim directory ahead of
+# everything and rehashes on every shell, which is a different kind of module —
+# add one if you adopt it.
+#
+# Delete this file on a machine without Python.
+
+__state="${XDG_STATE_HOME:-$HOME/.local/state}"
+mkdir -p "$__state/python"
+# Python 3.13+ reads PYTHON_HISTORY. Older interpreters ignore it and keep
+# writing ~/.python_history, which is why the file may still appear there.
+export PYTHON_HISTORY="$__state/python/history"
+unset __state
+
+# pipx completion. register-python-argcomplete ships in the argcomplete package,
+# not in pipx, so both have to be installed; unguarded, this printed "command
+# not found" on every shell start. Interactive only, because the eval forks and
+# completion means nothing in a script.
+case $- in
+  *i*)
+    if command -v pipx >/dev/null 2>&1 \
+       && command -v register-python-argcomplete >/dev/null 2>&1; then
+      eval "$(register-python-argcomplete pipx)"
+    fi
+    ;;
+esac
