@@ -7,7 +7,8 @@ case "${LANG:-}" in
   ''|C|POSIX)
     # Prefer a Japanese UTF-8 locale when one is generated. Setting LANG to a
     # locale that was never built floods every setlocale() caller with "cannot
-    # change locale" warnings, so check first.
+    # change locale" warnings, so check first. The grep only runs in this branch,
+    # so a normal login pays nothing for it.
     if locale -a 2>/dev/null | grep -qix 'ja_JP\.utf-\?8'; then
       export LANG=ja_JP.UTF-8
     else
@@ -18,7 +19,8 @@ esac
 
 # Bytewise collation: globs, sort and comm behave identically on every machine.
 # The cost is that ls orders kana and kanji by codepoint instead of 五十音順.
-# Comment this out if locale-aware sorting matters more than deterministic globs.
+# Comment this line out if locale-aware sorting matters more than deterministic
+# globbing.
 export LC_COLLATE=C
 
 # LC_ALL stays unset: it overrides every category and hides a broken LANG.
