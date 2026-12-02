@@ -393,7 +393,8 @@ let g:vim_markdown_folding_disabled  = 1
 let g:vim_markdown_conceal           = 0
 let g:vim_markdown_frontmatter       = 1
 let g:vim_markdown_strikethrough     = 1
-let g:vim_markdown_fenced_languages  = ['java', 'sh', 'json', 'yaml', 'sql']
+let g:vim_markdown_fenced_languages  = ['java', 'sh', 'json', 'yaml', 'sql',
+      \ 'rust', 'go', 'lua', 'dart']
 
 " --- File-type overrides ---
 augroup custom_filetypes
@@ -403,6 +404,9 @@ augroup custom_filetypes
   autocmd FileType yaml,json setlocal tabstop=2 shiftwidth=2 softtabstop=2
   autocmd FileType xml  setlocal foldmethod=indent foldlevelstart=4 foldminlines=0
   autocmd FileType json setlocal foldmethod=syntax foldminlines=0
+  autocmd FileType go    setlocal noexpandtab tabstop=4 shiftwidth=4
+  autocmd FileType dart  setlocal tabstop=2 shiftwidth=2 softtabstop=2
+  autocmd FileType lua   setlocal tabstop=2 shiftwidth=2 softtabstop=2
 augroup END
 
 " --- netrw: f = Files, F = GFiles ---
@@ -479,6 +483,17 @@ let g:lsp_signs_enabled              = 0
 let g:lsp_inlay_hints_enabled        = 0
 let g:lsp_log_file                   = ''
 
+" Root markers for servers that would otherwise stop at .git alone.
+let g:lsp_settings_root_markers = [
+      \ '.git', '.git/', '.svn', '.hg', '.bzr',
+      \ 'Cargo.toml', 'go.mod', 'pubspec.yaml', 'pom.xml', 'build.gradle',
+      \ ]
+
+" :LspInstallServer inside a buffer installs that filetype's server:
+"   java  eclipse-jdt-ls            rust  rust-analyzer
+"   go    gopls                     lua   sumneko-lua-language-server
+"   dart  analysis-server-dart-snapshot
+
 nnoremap <silent> <Leader>li :LspInstallServer<CR>
 
 " Buffer-local, so these cost nothing outside an attached buffer:
@@ -515,13 +530,19 @@ let g:ale_echo_msg_error_str   = 'E'
 let g:ale_echo_msg_warning_str = 'W'
 let g:ale_echo_msg_style_str   = 'S'
 let g:ale_warn_about_trailing_whitespace = 0
+let g:ale_rust_cargo_use_clippy = 1
 " signcolumn belongs to s:WindowLook(); no ale_sign_column_always here.
 
+" java and dart have no linter here on purpose: eclipse-jdt-ls and the Dart
+" analysis server already report those diagnostics, so ALE would duplicate them.
 let g:ale_linters = {
       \ 'python':     ['ruff'],
       \ 'sh':         ['shellcheck'],
       \ 'c':          ['clang'],
       \ 'cpp':        ['clang'],
+      \ 'go':         ['golangci-lint'],
+      \ 'rust':       ['cargo'],
+      \ 'lua':        ['luacheck'],
       \ 'javascript': ['eslint'],
       \ 'typescript': ['eslint'],
       \ 'json':       ['jq'],
@@ -530,6 +551,11 @@ let g:ale_linters = {
 
 let g:ale_fixers = {
       \ 'python':     ['ruff_format'],
+      \ 'go':         ['goimports'],
+      \ 'rust':       ['rustfmt'],
+      \ 'lua':        ['stylua'],
+      \ 'dart':       ['dart_format'],
+      \ 'java':       ['google_java_format'],
       \ 'javascript': ['prettier'],
       \ 'typescript': ['prettier'],
       \ 'json':       ['jq'],
