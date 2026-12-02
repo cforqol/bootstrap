@@ -1,0 +1,18 @@
+# shellcheck shell=bash
+# Go.
+#
+#   /usr/local/go/bin  the toolchain from the official tarball
+#   $GOPATH/bin        binaries from `go install` — gopls, golangci-lint and
+#                      goimports, which .vimrc invokes directly
+#
+# GOPATH has defaulted to ~/go since Go 1.8, so the second entry needs no
+# variable unless you moved it. GOBIN, when set, replaces the directory
+# `go install` writes to; if you use it, that directory is yours to add.
+#
+# Prepended: a distro Go is usually several releases behind the tarball, and the
+# LSP and linters configured in .vimrc are built against the tarball's version.
+#
+# Delete this file on a machine without Go.
+
+path_prepend /usr/local/go/bin
+path_prepend "${GOPATH:-$HOME/go}/bin"
