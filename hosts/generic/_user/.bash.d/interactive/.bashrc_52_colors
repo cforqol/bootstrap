@@ -1,0 +1,45 @@
+# shellcheck shell=bash
+# Prompt palette and LS_COLORS.
+
+# --- Prompt palette ---
+# ANSI escapes for PS1. Only the names the prompt module references are kept:
+# the old color_def defined all 50 colours twice — once as SH_COLORS[...] and
+# once as a plain variable — then did `export SH_COLORS`, which bash cannot do.
+# Arrays never enter the environment, so that export was a silent no-op.
+#
+# No `export TERM=xterm-256color`. TERM is negotiated by terminfo, ssh and tmux;
+# overriding it breaks 256-colour detection inside tmux, where it should be
+# tmux-256color, and breaks everything on a host whose terminfo has no such entry.
+#
+# Deleting this module is safe: unset colour variables expand to nothing, so the
+# prompt falls back to uncoloured rather than breaking.
+Color_Off='\e[0m'
+Cyan='\e[0;36m'
+BGreen='\e[1;32m'
+BRed='\e[1;31m'
+
+# --- LS_COLORS ---
+# Entries take SGR numbers, not escape sequences: `*.png=35` works, and
+# `*.png=\e[0;35m` is discarded. Brace-expanded patterns are worse still —
+# `*.JPG *.jpg ... =35` is several words, which is not one pattern at all, so ls
+# rejects the whole entry. That is why none of the old extension colours applied.
+#
+# Mapping from the old variable names: Purple=35, Red=31, White=37, Cyan=36.
+
+if [ -x /usr/bin/dircolors ]; then
+  # A personal database wins when present; the built-in one otherwise. The old
+  # file had this branch commented out, so ~/.dircolors was never read.
+  if [ -r "$HOME/.dircolors" ]; then
+    eval "$(dircolors -b "$HOME/.dircolors")"
+  else
+    eval "$(dircolors -b)"
+  fi
+fi
+
+# ${LS_COLORS:+...:} avoids a leading empty entry when dircolors is absent.
+LS_COLORS="${LS_COLORS:+$LS_COLORS:}"
+LS_COLORS+='*.jpg=35:*.jpeg=35:*.png=35:*.gif=35:*.bmp=35:*.tif=35:*.tiff=35:*.webp=35'
+LS_COLORS+=':*.zip=31:*.tar=31:*.gz=31:*.tgz=31:*.bz2=31:*.xz=31:*.7z=31:*.rar=31'
+LS_COLORS+=':*.mp4=37:*.mkv=37:*.mov=37:*.avi=37:*.webm=37:*.m4v=37'
+LS_COLORS+=':*.mp3=36:*.flac=36:*.ogg=36:*.wav=36:*.m4a=36'
+export LS_COLORS
