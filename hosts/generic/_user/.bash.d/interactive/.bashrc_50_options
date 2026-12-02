@@ -1,0 +1,44 @@
+# shellcheck shell=bash
+# Shell options and readline bindings.
+
+# --- shopt ---
+# checkwinsize: without it $COLUMNS is stale after a resize, and everything that
+# lays out against the terminal width — less, vim, wrapped prompts — uses the old
+# value until the next command happens to update it.
+shopt -s checkwinsize
+
+# cdspell/dirspell: silently correct a typo in a cd argument or a completion
+# candidate. Convenient, and occasionally surprising — a misspelled directory
+# that happens to match a different one takes you there instead of erroring.
+shopt -s cdspell dirspell
+
+# direxpand: TAB expands $VAR into the real path and leaves it editable, instead
+# of inserting the literal variable name.
+shopt -s direxpand
+
+# globstar stays off: a stray ** in a large tree is a slow, easy-to-trigger
+# expansion. `shopt -s globstar` per session when you actually want it.
+
+# autocd stays off: a bare directory name would silently chdir instead of
+# failing, which is an unpleasant way to lose your place in a deep tree.
+
+# --- less ---
+# lesspipe teaches less to read .gz, .bz2, .zip and PDFs through the right
+# filter, so `less file.pdf` works instead of printing binary to the terminal.
+[ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
+
+# --- readline ---
+# C-n/C-p cycle the completion menu instead of moving through history. Deliberate
+# trade: Up/Down still do history, C-n/C-p no longer do.
+bind '"\C-n": menu-complete'
+bind '"\C-p": menu-complete-backward'
+
+bind 'set completion-ignore-case on'
+bind 'set completion-map-case on'        # treat _ and - as equivalent
+bind 'set show-all-if-ambiguous on'      # one TAB lists instead of completing
+bind 'set colored-stats on'
+bind 'set mark-symlinked-directories on' # matters here: ~/.bash.d is all links
+
+# Emacs keybindings are bash's default. Uncomment for vi mode — note that Esc
+# changes meaning here too, and the jj mapping in .vimrc only applies inside vim.
+# set -o vi
