@@ -1,0 +1,22 @@
+# shellcheck shell=bash
+# Input method, X11 only.
+#
+# XMODIFIERS is an X11 mechanism by definition. GTK and Qt on Wayland speak the
+# native input-method protocol, and forcing ibus through GTK_IM_MODULE there is a
+# known cause of dead or doubled text input in Firefox and Electron apps — the
+# compositor is already doing the job those variables are asking for.
+#
+# The test defaults XDG_SESSION_TYPE to x11 because it is unset on older and
+# non-systemd setups. WAYLAND_DISPLAY is the backstop: it is only ever present in
+# a Wayland session, so an unset XDG_SESSION_TYPE with a Wayland display still
+# skips this block.
+if [ "${XDG_SESSION_TYPE:-x11}" = x11 ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
+  export XMODIFIERS='@im=ibus'
+  export GTK_IM_MODULE=ibus
+  export QT_IM_MODULE=ibus
+fi
+
+# XIM_PROGRAM is not set here on purpose: im-config reads it from ~/.xinputrc at
+# session start, not from bash. GUI apps that never see a shell read the same
+# variables from ~/.config/environment.d/ibus.conf — put them there too if you
+# launch Firefox or a terminal from a dock rather than from a terminal.
